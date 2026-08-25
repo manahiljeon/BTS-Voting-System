@@ -1,4 +1,3 @@
-```php
 <div class="sidebar">
 
     <h2>BTS ADMIN 💜</h2>
@@ -55,4 +54,3 @@
 }
 
 </style>
-```

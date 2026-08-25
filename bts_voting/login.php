@@ -28,21 +28,21 @@ include('db_connect.php');
     </div>
     <?php
 if(isset($_POST['login'])){
-    include('db_connect.php');
 
-    $voter_id = $_POST['v_id'];
+    $voter_id = trim($_POST['v_id']);
     $password = $_POST['pass'];
 
-    // 1. Pehle sirf Voter ID se user ko dhundna
-    $query = "SELECT * FROM users WHERE voter_id='$voter_id'";
-    $result = mysqli_query($conn, $query);
+    // 1. Pehle sirf Voter ID se user ko dhundna (prepared statement, SQL injection se bachne ke liye)
+    $stmt = mysqli_prepare($conn, "SELECT * FROM users WHERE voter_id = ?");
+    mysqli_stmt_bind_param($stmt, "s", $voter_id);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
 
     if(mysqli_num_rows($result) > 0){
-        $data = mysqli_fetch_array($result);
-        
+        $data = mysqli_fetch_assoc($result);
+
         // 2. Ab check karein ke kya password match hota hai
         if(password_verify($password, $data['password'])){
-            session_start();
             $_SESSION['user_data'] = $data;
             $_SESSION['role'] = $data['role'];
 
@@ -59,6 +59,8 @@ if(isset($_POST['login'])){
         // Voter ID na milne par
         echo '<script>alert("User nahi mila! Register karein."); window.location="register.php";</script>';
     }
+
+    mysqli_stmt_close($stmt);
 }
 ?>
 </body>

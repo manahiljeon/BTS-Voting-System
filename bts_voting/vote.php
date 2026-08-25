@@ -3,11 +3,15 @@ session_start();
 include('db_connect.php');
 
 $user = $_SESSION['user_data'];
-$user_id = $user['id'];
+$user_id = (int) $user['id'];
 
-// Check current user status
-$check_user = mysqli_query($conn, "SELECT status FROM users WHERE id='$user_id'");
-$user_status = mysqli_fetch_array($check_user);
+// Check current user status (prepared statement, SQL injection se bachne ke liye)
+$stmt = mysqli_prepare($conn, "SELECT status FROM users WHERE id = ?");
+mysqli_stmt_bind_param($stmt, "i", $user_id);
+mysqli_stmt_execute($stmt);
+$check_user = mysqli_stmt_get_result($stmt);
+$user_status = mysqli_fetch_assoc($check_user);
+mysqli_stmt_close($stmt);
 
 // Fetch candidates
 $candidates = mysqli_query($conn, "SELECT * FROM candidates");
